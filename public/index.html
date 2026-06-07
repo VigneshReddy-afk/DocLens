@@ -3,89 +3,259 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClauseCheck — Know What You're Signing</title>
+<title>ClauseCheck — Read the Fine Print in Seconds</title>
 <style>
+  :root {
+    --ink: #16243a;
+    --ink-soft: #4b5a72;
+    --paper: #f6f3ec;
+    --paper-card: #ffffff;
+    --line: #e3ddd0;
+    --navy: #1c3454;
+    --navy-deep: #0f2238;
+    --gold: #c8932f;
+    --gold-soft: #f4e6c9;
+    --red: #a8311f;
+    --red-bg: #fbe9e6;
+    --amber: #9a6c12;
+    --amber-bg: #fbf1da;
+    --green: #2f6b46;
+    --green-bg: #e8f3ec;
+  }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fafafa; }
-  h1 { font-size: 28px; margin-bottom: 4px; }
-  p.tagline { color: #666; margin-top: 0; }
-  .panel { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
-  textarea { width: 100%; min-height: 180px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; font-size: 14px; resize: vertical; }
-  input[type=file] { margin: 10px 0; }
-  button { background: #1a1a1a; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-size: 15px; cursor: pointer; }
-  button:disabled { opacity: 0.5; cursor: default; }
-  button:hover:not(:disabled) { background: #333; }
-  .section h3 { margin-bottom: 6px; }
-  .section ul { margin: 4px 0; padding-left: 20px; }
-  .sev { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 12px; margin-right: 6px; font-weight: 600; }
-  .sev-high { background: #fee; color: #b00020; }
-  .sev-medium { background: #fff4dd; color: #9a6700; }
-  .sev-low { background: #eef6ee; color: #2f6f2f; }
-  #status { color: #888; font-size: 14px; margin-top: 8px; }
+  body {
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+    margin: 0; color: var(--ink); background: var(--paper);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(28,52,84,0.05), transparent 35%),
+      radial-gradient(circle at 100% 30%, rgba(200,147,47,0.07), transparent 40%);
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---- Header / brand ---- */
+  header.top { padding: 38px 0 28px; display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 9px;
+    background: linear-gradient(160deg, var(--navy), var(--navy-deep));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(15,34,56,0.28);
+    flex-shrink: 0;
+  }
+  .mark svg { width: 22px; height: 22px; }
+  .brand-name { font-size: 23px; font-weight: 700; letter-spacing: 0.2px; color: var(--navy-deep); font-family: Georgia, serif; }
+  .brand-sub { font-size: 12.5px; color: var(--ink-soft); letter-spacing: 1.6px; text-transform: uppercase; margin-top: 1px; }
+
+  /* ---- Hero ---- */
+  .hero { padding: 14px 0 38px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+  .hero h1 {
+    font-size: 38px; line-height: 1.18; margin: 0 0 14px; color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif; font-weight: 700; max-width: 620px;
+  }
+  .hero h1 em { font-style: italic; color: var(--navy); }
+  .hero p { font-size: 16.5px; color: var(--ink-soft); max-width: 560px; line-height: 1.6; margin: 0; font-family: -apple-system, Segoe UI, Roboto, sans-serif; }
+  .pillrow { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .pill { font-family: -apple-system, Segoe UI, sans-serif; font-size: 12.5px; color: var(--navy); background: var(--gold-soft); border: 1px solid #ecd9af; padding: 5px 12px; border-radius: 100px; }
+
+  /* ---- Cards / panels ---- */
+  .card {
+    background: var(--paper-card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 26px; margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(22,36,58,0.04);
+    font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .card h2 { font-family: Georgia, serif; font-size: 19px; margin: 0 0 4px; color: var(--ink); }
+  .card .hint { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 16px; }
+
+  textarea {
+    width: 100%; min-height: 190px; padding: 14px 16px; border-radius: 10px;
+    border: 1.5px solid var(--line); font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 14.5px; resize: vertical; background: #fffdf8; color: var(--ink);
+  }
+  textarea:focus { outline: none; border-color: var(--navy); }
+  .uploadrow { display: flex; align-items: center; gap: 14px; margin: 14px 0 18px; flex-wrap: wrap; }
+  .filebtn {
+    font-family: -apple-system, Segoe UI, sans-serif; font-size: 13.5px; color: var(--navy);
+    background: #fff; border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 14px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .filebtn:hover { border-color: var(--navy); }
+  #fileInput { display: none; }
+  #fileName { font-size: 13px; color: var(--ink-soft); }
+
+  button.primary {
+    background: linear-gradient(160deg, var(--navy), var(--navy-deep)); color: #fff; border: none;
+    padding: 13px 28px; border-radius: 10px; font-size: 15.5px; cursor: pointer; font-weight: 600;
+    font-family: -apple-system, Segoe UI, sans-serif; letter-spacing: 0.2px;
+    box-shadow: 0 4px 14px rgba(15,34,56,0.22);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,34,56,0.28); }
+  button.primary:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+  button.ghost {
+    background: transparent; color: var(--red); border: 1.5px solid #e7c9c3; font-size: 13px;
+    padding: 7px 16px; border-radius: 8px; cursor: pointer; font-family: -apple-system, Segoe UI, sans-serif;
+  }
+  button.ghost:hover { background: var(--red-bg); }
+
+  #status { font-size: 13.5px; color: var(--ink-soft); margin-top: 12px; min-height: 18px; }
+  #status.busy::before { content: '◌ '; }
+  .disclaimer {
+    font-size: 12px; color: #97917f; margin-top: 16px; padding-top: 14px;
+    border-top: 1px dashed var(--line); line-height: 1.5;
+  }
+
+  /* ---- Results ---- */
   #results { display: none; }
-  .disclaimer { font-size: 12px; color: #999; margin-top: 6px; }
+  .verdict {
+    display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-deep)); color: #fff; margin-bottom: 22px;
+  }
+  .verdict .vlabel { font-size: 11.5px; letter-spacing: 1.8px; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
+  .verdict p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+
+  .section { margin-bottom: 22px; }
+  .section:last-child { margin-bottom: 0; }
+  .section h3 {
+    font-family: -apple-system, Segoe UI, sans-serif; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--navy); margin: 0 0 10px; display: flex; align-items: center; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .section ul { margin: 0; padding-left: 0; list-style: none; }
+  .section li {
+    font-size: 14.5px; line-height: 1.6; padding: 9px 0 9px 22px; position: relative; color: var(--ink);
+    border-bottom: 1px solid #f0ece1;
+  }
+  .section li:last-child { border-bottom: none; }
+  .section li::before {
+    content: '—'; position: absolute; left: 0; color: var(--gold); font-weight: 700;
+  }
+  .section li em { color: #a39d8c; font-style: italic; }
+  .section li em::before { content: none; }
+
+  .sev {
+    display: inline-block; border-radius: 5px; padding: 2px 9px; font-size: 11px; margin-right: 8px;
+    font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; vertical-align: middle;
+  }
+  .sev-high { background: var(--red-bg); color: var(--red); }
+  .sev-medium { background: var(--amber-bg); color: var(--amber); }
+  .sev-low { background: var(--green-bg); color: var(--green); }
+  #risks li::before { content: '⚑'; color: var(--red); font-size: 12px; top: 11px; }
+  #tips li::before { content: '✓'; color: var(--green); font-size: 12px; top: 11px; }
+
+  /* ---- History ---- */
   #historyList { list-style: none; padding: 0; margin: 0; }
-  #historyList li { padding: 10px 12px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-  #historyList li:hover { background: #f5f5f5; }
-  #historyList .hist-summary { color: #444; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #historyList .hist-time { color: #999; font-size: 12px; white-space: nowrap; }
-  #historyList .hist-empty { color: #999; font-style: italic; cursor: default; }
-  #historyList .hist-empty:hover { background: none; }
+  #historyList li {
+    padding: 13px 16px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 9px;
+    cursor: pointer; display: flex; justify-content: space-between; gap: 14px; align-items: baseline;
+    background: #fffdf8; transition: border-color 0.1s ease, background 0.1s ease;
+    font-size: 14px; color: var(--ink);
+  }
+  #historyList li:hover { background: #fff; border-color: var(--navy); }
+  #historyList li::before { content: none; }
+  .hist-summary { color: var(--ink); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-time { color: var(--ink-soft); font-size: 12px; white-space: nowrap; font-family: -apple-system, Segoe UI, sans-serif; }
+  .hist-empty { color: var(--ink-soft); font-style: italic; cursor: default; background: transparent !important; border-style: dashed; }
+
+  footer { text-align: center; font-size: 12.5px; color: var(--ink-soft); padding: 18px 0 0; font-family: -apple-system, Segoe UI, sans-serif; }
 </style>
 </head>
 <body>
-  <h1>ClauseCheck</h1>
-  <p class="tagline">Paste a contract, NDA, or statement of work — get a plain-English breakdown of what you're agreeing to, what to watch out for, and what to push back on, before you sign.</p>
+<div class="wrap">
 
-  <div class="panel">
-    <textarea id="textInput" placeholder="Paste your contract / NDA / SOW text here..."></textarea>
-    <div>
-      <input type="file" id="fileInput" accept=".txt,.md,.csv">
+  <header class="top">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 3.5h10l4 4V20a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 20V3.5z" stroke="#f4e6c9" stroke-width="1.4"/>
+        <path d="M14.5 3.5V8h4" stroke="#f4e6c9" stroke-width="1.4"/>
+        <path d="M8.5 13.5l2 2 4.5-4.5" stroke="#c8932f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
     </div>
-    <button id="analyzeBtn">Review This Contract</button>
+    <div>
+      <div class="brand-name">ClauseCheck</div>
+      <div class="brand-sub">Contract intelligence for independents</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Know exactly what you're <em>signing</em> — before you sign it.</h1>
+    <p>Paste in any contract, NDA, or statement of work. ClauseCheck reads it like a sharp-eyed colleague would — surfacing the terms that matter, the dates you can't miss, and the clauses that deserve a second look — all in plain English, in seconds.</p>
+    <div class="pillrow">
+      <span class="pill">Built for freelancers &amp; small studios</span>
+      <span class="pill">Severity-rated red flags</span>
+      <span class="pill">Negotiation pointers included</span>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>Bring me a contract</h2>
+    <p class="hint">Paste the text below, or upload a plain-text file (.txt, .md, .csv).</p>
+    <textarea id="textInput" placeholder="Paste your contract, NDA, or statement-of-work text here…"></textarea>
+    <div class="uploadrow">
+      <label class="filebtn" for="fileInput">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Choose a file
+      </label>
+      <input type="file" id="fileInput" accept=".txt,.md,.csv">
+      <span id="fileName"></span>
+    </div>
+    <button class="primary" id="analyzeBtn">Review this contract</button>
     <div id="status"></div>
-    <p class="disclaimer">ClauseCheck gives you a fast, plain-English read so you know what questions to ask — it isn't legal advice. For high-stakes contracts, run anything flagged here past an actual lawyer.</p>
+    <p class="disclaimer">ClauseCheck gives you a fast, plain-English read so you walk in informed and know what to ask — it is not legal advice and is not a substitute for a lawyer. For high-stakes agreements, take anything flagged here to a qualified attorney.</p>
   </div>
 
-  <div class="panel" id="results">
-    <div class="section">
-      <h3>What This Contract Is</h3>
-      <p id="summary"></p>
+  <div class="card" id="results">
+    <div class="verdict">
+      <div>
+        <div class="vlabel">At a glance</div>
+        <p id="summary"></p>
+      </div>
     </div>
+
     <div class="section">
-      <h3>Key Commercial Terms</h3>
+      <h3>Key commercial terms</h3>
       <ul id="keyTerms"></ul>
     </div>
     <div class="section">
-      <h3>Important Dates &amp; Deadlines</h3>
+      <h3>Dates &amp; deadlines</h3>
       <ul id="dates"></ul>
     </div>
     <div class="section">
-      <h3>Things You Need To Do</h3>
+      <h3>Things you need to do</h3>
       <ul id="actions"></ul>
     </div>
     <div class="section">
-      <h3>Risks &amp; Red Flags</h3>
+      <h3>Risks &amp; red flags</h3>
       <ul id="risks"></ul>
     </div>
     <div class="section">
-      <h3>Worth Negotiating</h3>
+      <h3>Worth negotiating</h3>
       <ul id="tips"></ul>
     </div>
   </div>
 
-  <div class="panel" id="historyPanel">
-    <h3 style="margin-top:0">Past Reviews <span style="font-weight:400;font-size:13px;color:#999">(saved in this browser)</span></h3>
+  <div class="card" id="historyPanel">
+    <h2>Past reviews</h2>
+    <p class="hint">Saved privately in this browser — nothing leaves your device.</p>
     <ul id="historyList"></ul>
-    <button id="clearHistoryBtn" style="background:#fff;color:#b00020;border:1px solid #f0c0c0;font-size:13px;padding:6px 14px;">Clear history</button>
+    <button class="ghost" id="clearHistoryBtn" style="margin-top: 4px;">Clear history</button>
   </div>
+
+  <footer>ClauseCheck · plain-English contract reviews, powered by Claude</footer>
+</div>
 
 <script>
 const btn = document.getElementById('analyzeBtn');
 const status = document.getElementById('status');
 const results = document.getElementById('results');
+const fileInput = document.getElementById('fileInput');
+const fileNameEl = document.getElementById('fileName');
 const HISTORY_KEY = 'clausecheck_history';
 const MAX_HISTORY = 25;
+
+fileInput.addEventListener('change', () => {
+  fileNameEl.textContent = fileInput.files[0] ? fileInput.files[0].name : '';
+});
 
 function loadHistory() {
   try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
@@ -104,16 +274,16 @@ function renderHistory() {
   const history = loadHistory();
   list.innerHTML = '';
   if (!history.length) {
-    list.innerHTML = '<li class="hist-empty">No reviews yet — run one above and it\'ll show up here.</li>';
+    list.innerHTML = '<li class="hist-empty">No reviews yet — run one above and it will show up here.</li>';
     return;
   }
-  history.forEach((entry, idx) => {
+  history.forEach((entry) => {
     const li = document.createElement('li');
     const when = new Date(entry.time).toLocaleString();
     li.innerHTML = `<span class="hist-summary">${escapeHtml((entry.data.summary || 'Untitled review').slice(0, 90))}</span><span class="hist-time">${when}</span>`;
     li.addEventListener('click', () => {
       renderResults(entry.data);
-      results.scrollIntoView({ behavior: 'smooth' });
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     list.appendChild(li);
   });
@@ -136,15 +306,17 @@ renderHistory();
 
 btn.addEventListener('click', async () => {
   const text = document.getElementById('textInput').value;
-  const file = document.getElementById('fileInput').files[0];
+  const file = fileInput.files[0];
 
   if (!text.trim() && !file) {
     status.textContent = 'Paste some text or choose a file first.';
+    status.classList.remove('busy');
     return;
   }
 
   btn.disabled = true;
-  status.textContent = 'Reviewing... (this can take a few seconds)';
+  status.textContent = 'Reading through it… this usually takes a few seconds.';
+  status.classList.add('busy');
   results.style.display = 'none';
 
   try {
@@ -166,9 +338,12 @@ btn.addEventListener('click', async () => {
 
     renderResults(data);
     saveToHistory(data);
-    status.textContent = 'Done.';
+    status.textContent = 'Done — see the breakdown below.';
+    status.classList.remove('busy');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
-    status.textContent = 'Error: ' + err.message;
+    status.textContent = 'Something went wrong: ' + err.message;
+    status.classList.remove('busy');
   } finally {
     btn.disabled = false;
   }
@@ -177,12 +352,12 @@ btn.addEventListener('click', async () => {
 function renderResults(data) {
   document.getElementById('summary').textContent = data.summary || '—';
   fillList('keyTerms', data.key_terms, t => t);
-  fillList('dates', data.important_dates, d => `<strong>${d.date || '?'}:</strong> ${d.what_happens || ''}`);
-  fillList('actions', data.action_items, a => typeof a === 'string' ? a : `${a.item || a.action || ''} ${a.responsible ? '— ' + a.responsible : ''}`);
+  fillList('dates', data.important_dates, d => `<strong>${d.date || '?'}</strong> — ${d.what_happens || ''}`);
+  fillList('actions', data.action_items, a => typeof a === 'string' ? a : `${a.item || a.action || ''}${a.responsible ? ` <em>(${a.responsible})</em>` : ''}`);
   fillList('risks', data.risks_or_red_flags, r => {
     if (typeof r === 'string') return r;
     const sev = (r.severity || 'medium').toLowerCase();
-    return `<span class="sev sev-${sev}">${sev}</span><strong>${r.clause || r.issue || ''}:</strong> ${r.reason || ''}`;
+    return `<span class="sev sev-${sev}">${sev}</span><strong>${r.clause || r.issue || ''}</strong> — ${r.reason || ''}`;
   });
   fillList('tips', data.negotiation_tips, t => t);
   results.style.display = 'block';
@@ -192,7 +367,7 @@ function fillList(id, items, render) {
   const ul = document.getElementById(id);
   ul.innerHTML = '';
   if (!items || !items.length) {
-    ul.innerHTML = '<li><em>None found</em></li>';
+    ul.innerHTML = '<li><em>Nothing notable found here.</em></li>';
     return;
   }
   items.forEach(item => {
